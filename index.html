@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tap Counter</title>
+    <!-- Tailwind CSS for modern styling and responsive layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    animation: {
+                        'pop': 'pop 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                        'ripple': 'ripple 0.6s ease-out forwards',
+                    },
+                    keyframes: {
+                        pop: {
+                            '0%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.12)' },
+                            '100%': { transform: 'scale(1)' },
+                        },
+                        ripple: {
+                            '0%': { transform: 'scale(0)', opacity: '0.5' },
+                            '100%': { transform: 'scale(2.5)', opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Prevent double-tap zoom and text selection for rapid tapping */
+        body {
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Tabular numbers prevent layout jitter when digits change */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-300 font-sans overflow-x-hidden">
+
+    <!-- Top Header: Title and Toggles -->
+    <header class="w-full max-w-2xl mx-auto p-4 sm:p-6 flex items-center justify-between z-10">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 dark:bg-indigo-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            </div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">Tap Counter</h1>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Sound Toggle Button -->
+            <button id="soundToggle" aria-label="Toggle Sound" title="Toggle Sound" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all shadow-sm">
+                <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <svg id="soundOffIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
+
+            <!-- Haptic Feedback Toggle Button -->
+            <button id="hapticToggle" aria-label="Toggle Haptic Feedback" title="Toggle Haptic Feedback" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all shadow-sm">
+                <svg id="hapticIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2" ry="2"/><path d="M3 8v8"/><path d="M21 8v8"/></svg>
+            </button>
+
+            <!-- Theme Toggle Button -->
+            <button id="themeToggle" aria-label="Toggle Dark/Light Mode" title="Toggle Theme" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all shadow-sm">
+                <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Interactive Tap Area -->
+    <main class="flex-1 w-full max-w-2xl mx-auto px-4 flex flex-col items-center justify-center relative">
+        <!-- Step Size Selector -->
+        <div class="mb-6 flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-300/50 dark:border-slate-800 shadow-inner z-10">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2.5">Step</span>
+            <button data-step="1" class="step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm">+1</button>
+            <button data-step="5" class="step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">+5</button>
+            <button data-step="10" class="step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">+10</button>
+            <button data-step="25" class="step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">+25</button>
+        </div>
+
+        <!-- Central Count Display -->
+        <div id="displayArea" class="w-full flex flex-col items-center justify-center py-6 sm:py-10 cursor-pointer relative overflow-hidden rounded-3xl">
+            <div id="countDisplay" class="text-8xl sm:text-9xl font-extrabold tracking-tighter tabular-nums text-slate-900 dark:text-white transition-transform duration-150 select-none z-10">
+                0
+            </div>
+            <p class="mt-2 text-xs sm:text-sm font-medium text-slate-400 dark:text-slate-500 z-10">
+                Tap button, screen, or press <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-sans text-xs">Space</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-sans text-xs">↑</kbd>
+            </p>
+        </div>
+
+        <!-- Big Satisfying Primary Tap Button -->
+        <button id="incrementBtn" class="mt-4 w-48 h-48 sm:w-56 sm:h-56 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 dark:from-indigo-500 dark:to-purple-700 text-white shadow-2xl shadow-indigo-500/30 dark:shadow-indigo-900/50 flex flex-col items-center justify-center gap-1 border-4 border-white/20 dark:border-white/10 active:scale-95 hover:brightness-105 transition-all duration-100 relative overflow-hidden group cursor-pointer focus:outline-none focus:ring-4 focus:ring-indigo-500/40">
+            <span class="text-5xl sm:text-6xl font-bold leading-none transition-transform group-active:scale-90" id="btnStepLabel">+1</span>
+            <span class="text-xs font-semibold uppercase tracking-widest opacity-80 mt-1">Tap</span>
+        </button>
+    </main>
+
+    <!-- Bottom Controls: Decrement and Reset -->
+    <footer class="w-full max-w-2xl mx-auto p-6 sm:p-8 flex items-center justify-center gap-4 z-10">
+        <!-- Decrement Button -->
+        <button id="decrementBtn" class="flex-1 max-w-[160px] py-4 px-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-bold text-lg shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-slate-400">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span id="decStepLabel">1</span>
+        </button>
+
+        <!-- Reset Button -->
+        <button id="resetBtn" class="flex-1 max-w-[160px] py-4 px-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400 font-bold text-lg shadow-sm hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:border-rose-200 dark:hover:border-rose-900/50 active:scale-95 transition-all flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            Reset
+        </button>
+    </footer>
+
+    <!-- Undo Toast Notification (Hidden by default) -->
+    <div id="undoToast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-4 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        <span class="text-sm font-medium">Counter reset to 0</span>
+        <button id="undoBtn" class="text-sm font-bold text-indigo-400 dark:text-indigo-600 hover:underline px-2 py-1 rounded-lg active:scale-95 transition-transform">
+            Undo
+        </button>
+    </div>
+
+    <script>
+        /**
+         * Application State & LocalStorage Keys
+         */
+        const STORAGE_KEYS = {
+            COUNT: 'tap_counter_value',
+            STEP: 'tap_counter_step',
+            SOUND: 'tap_counter_sound',
+            HAPTIC: 'tap_counter_haptic',
+            THEME: 'tap_counter_theme'
+        };
+
+        let count = parseInt(localStorage.getItem(STORAGE_KEYS.COUNT), 10) || 0;
+        let step = parseInt(localStorage.getItem(STORAGE_KEYS.STEP), 10) || 1;
+        let soundEnabled = localStorage.getItem(STORAGE_KEYS.SOUND) !== 'false';
+        let hapticEnabled = localStorage.getItem(STORAGE_KEYS.HAPTIC) !== 'false';
+        let previousCount = null;
+        let undoTimeout = null;
+        let audioCtx = null;
+
+        // DOM Elements
+        const countDisplay = document.getElementById('countDisplay');
+        const displayArea = document.getElementById('displayArea');
+        const incrementBtn = document.getElementById('incrementBtn');
+        const decrementBtn = document.getElementById('decrementBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const btnStepLabel = document.getElementById('btnStepLabel');
+        const decStepLabel = document.getElementById('decStepLabel');
+        const stepButtons = document.querySelectorAll('.step-btn');
+        const soundToggle = document.getElementById('soundToggle');
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+        const hapticToggle = document.getElementById('hapticToggle');
+        const hapticIcon = document.getElementById('hapticIcon');
+        const themeToggle = document.getElementById('themeToggle');
+        const undoToast = document.getElementById('undoToast');
+        const undoBtn = document.getElementById('undoBtn');
+
+        /**
+         * Initialize Theme from localStorage or system preference
+         */
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+            if (savedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        }
+
+        /**
+         * Synthesize crisp tactile clicks using the Web Audio API (no external audio files)
+         */
+        function playTone(type = 'inc') {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContext();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'inc') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(840, now + 0.045);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'dec') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(360, now);
+                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.06);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'reset') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    osc.start(now);
+                    osc.stop(now + 0.18);
+                }
+            } catch (err) {
+                // Gracefully ignore audio errors on restricted browsers
+            }
+        }
+
+        /**
+         * Trigger device vibration if supported and enabled
+         */
+        function triggerHaptic(duration = 15) {
+            if (hapticEnabled && 'vibrate' in navigator) {
+                try {
+                    navigator.vibrate(duration);
+                } catch (err) {
+                    // Ignore vibration restrictions
+                }
+            }
+        }
+
+        /**
+         * Render visual ripple effect on click/tap
+         */
+        function createRipple(element, event) {
+            const rect = element.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            const size = Math.max(rect.width, rect.height);
+            const x = (event && event.clientX ? event.clientX : rect.left + rect.width / 2) - rect.left - size / 2;
+            const y = (event && event.clientY ? event.clientY : rect.top + rect.height / 2) - rect.top - size / 2;
+
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            ripple.className = 'absolute rounded-full bg-white/30 pointer-events-none animate-ripple';
+
+            element.appendChild(ripple);
+            ripple.addEventListener('animationend', () => ripple.remove());
+        }
+
+        /**
+         * Update Count Display, Trigger Pop Animation, and Save to localStorage
+         */
+        function updateUI(animate = false) {
+            countDisplay.textContent = count.toLocaleString();
+            localStorage.setItem(STORAGE_KEYS.COUNT, count.toString());
+
+            if (animate) {
+                countDisplay.classList.remove('animate-pop');
+                void countDisplay.offsetWidth; // Force reflow to restart animation
+                countDisplay.classList.add('animate-pop');
+            }
+        }
+
+        /**
+         * Update Step Selector Buttons and Labels
+         */
+        function updateStepUI() {
+            btnStepLabel.textContent = `+${step}`;
+            decStepLabel.textContent = `${step}`;
+            localStorage.setItem(STORAGE_KEYS.STEP, step.toString());
+
+            stepButtons.forEach(btn => {
+                const btnStep = parseInt(btn.getAttribute('data-step'), 10);
+                if (btnStep === step) {
+                    btn.className = 'step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm';
+                } else {
+                    btn.className = 'step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                }
+            });
+        }
+
+        /**
+         * Update Sound & Haptic Toggle Icons
+         */
+        function updateTogglesUI() {
+            soundOnIcon.classList.toggle('hidden', !soundEnabled);
+            soundOffIcon.classList.toggle('hidden', soundEnabled);
+            localStorage.setItem(STORAGE_KEYS.SOUND, soundEnabled.toString());
+
+            hapticIcon.classList.toggle('opacity-40', !hapticEnabled);
+            localStorage.setItem(STORAGE_KEYS.HAPTIC, hapticEnabled.toString());
+        }
+
+        /**
+         * Counter Actions
+         */
+        function increment(e) {
+            count += step;
+            updateUI(true);
+            playTone('inc');
+            triggerHaptic(15);
+            if (e) createRipple(incrementBtn, e);
+            hideUndoToast();
+        }
+
+        function decrement() {
+            count -= step;
+            updateUI(true);
+            playTone('dec');
+            triggerHaptic(20);
+            hideUndoToast();
+        }
+
+        function resetCounter() {
+            if (count === 0) return;
+            previousCount = count;
+            count = 0;
+            updateUI(true);
+            playTone('reset');
+            triggerHaptic([25, 40, 25]);
+            showUndoToast();
+        }
+
+        function undoReset() {
+            if (previousCount !== null) {
+                count = previousCount;
+                previousCount = null;
+                updateUI(true);
+                playTone('inc');
+                triggerHaptic(15);
+                hideUndoToast();
+            }
+        }
+
+        function showUndoToast() {
+            undoToast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            undoToast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(undoTimeout);
+            undoTimeout = setTimeout(() => {
+                hideUndoToast();
+            }, 5000);
+        }
+
+        function hideUndoToast() {
+            undoToast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            undoToast.classList.remove('opacity-100', 'translate-y-0');
+            clearTimeout(undoTimeout);
+        }
+
+        /**
+         * Event Listeners
+         */
+        incrementBtn.addEventListener('click', (e) => increment(e));
+        displayArea.addEventListener('click', () => increment());
+        decrementBtn.addEventListener('click', decrement);
+        resetBtn.addEventListener('click', resetCounter);
+        undoBtn.addEventListener('click', undoReset);
+
+        stepButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                step = parseInt(btn.getAttribute('data-step'), 10);
+                updateStepUI();
+                triggerHaptic(10);
+            });
+        });
+
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            updateTogglesUI();
+            if (soundEnabled) playTone('inc');
+        });
+
+        hapticToggle.addEventListener('click', () => {
+            hapticEnabled = !hapticEnabled;
+            updateTogglesUI();
+            if (hapticEnabled) triggerHaptic(20);
+        });
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+        });
+
+        // Keyboard Support (Spacebar / ArrowUp to increment, ArrowDown to decrement, R to reset)
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'BUTTON' && e.code === 'Space') {
+                e.preventDefault();
+            }
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                increment();
+                incrementBtn.classList.add('scale-95');
+                setTimeout(() => incrementBtn.classList.remove('scale-95'), 100);
+            } else if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                decrement();
+            } else if (e.key.toLowerCase() === 'r' && !e.metaKey && !e.ctrlKey) {
+                resetCounter();
+            }
+        });
+
+        // Initialize App
+        initTheme();
+        updateUI(false);
+        updateStepUI();
+        updateTogglesUI();
+    </script>
+</body>
+</html>
