@@ -61,7 +61,7 @@
 
         <div class="flex items-center gap-2">
             <!-- Sound Toggle Button -->
-            <button id="soundToggle" aria-label="Toggle Sound" title="Toggle Sound" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all shadow-sm">
+            <button id="soundToggle" aria-label="Toggle Sound Effects" title="Toggle Sound Effects" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all shadow-sm">
                 <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
                 <svg id="soundOffIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
             </button>
@@ -82,21 +82,30 @@
     <!-- Main Interactive Tap Area -->
     <main class="flex-1 w-full max-w-2xl mx-auto px-4 flex flex-col items-center justify-center relative">
         <!-- Step Size Selector -->
-        <div class="mb-6 flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-300/50 dark:border-slate-800 shadow-inner z-10">
+        <div class="mb-3 flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-300/50 dark:border-slate-800 shadow-inner z-10">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2.5">Step</span>
             <button data-step="1" class="step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm">+1</button>
             <button data-step="5" class="step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">+5</button>
             <button data-step="10" class="step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">+10</button>
-            <button data-step="25" class="step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">+25</button>
+            <input id="customStepInput" type="number" min="1" max="9999" placeholder="Custom" aria-label="Custom step size" class="w-20 px-2.5 py-1.5 rounded-xl text-sm font-semibold bg-white/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <!-- Vibration Strength Selector -->
+        <div class="mb-5 flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-slate-200/70 dark:bg-slate-900 border border-slate-300/50 dark:border-slate-800 shadow-inner z-10">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2.5">Vibe</span>
+            <button data-strength="light" class="vibe-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Light</button>
+            <button data-strength="medium" class="vibe-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Medium</button>
+            <button data-strength="strong" class="vibe-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm">Strong</button>
+            <button data-strength="max" class="vibe-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Max</button>
         </div>
 
         <!-- Central Count Display -->
-        <div id="displayArea" class="w-full flex flex-col items-center justify-center py-6 sm:py-10 cursor-pointer relative overflow-hidden rounded-3xl">
+        <div id="displayArea" class="w-full flex flex-col items-center justify-center py-6 sm:py-10 relative rounded-3xl">
             <div id="countDisplay" class="text-8xl sm:text-9xl font-extrabold tracking-tighter tabular-nums text-slate-900 dark:text-white transition-transform duration-150 select-none z-10">
                 0
             </div>
-            <p class="mt-2 text-xs sm:text-sm font-medium text-slate-400 dark:text-slate-500 z-10">
-                Tap button, screen, or press <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-sans text-xs">Space</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-sans text-xs">↑</kbd>
+            <p class="mt-2 text-xs sm:text-sm font-medium text-slate-400 dark:text-slate-500 z-10 text-center">
+                Tap the circle, or press <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-sans text-xs">Space</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-sans text-xs">↑</kbd>
             </p>
         </div>
 
@@ -108,19 +117,29 @@
     </main>
 
     <!-- Bottom Controls: Decrement and Reset -->
-    <footer class="w-full max-w-2xl mx-auto p-6 sm:p-8 flex items-center justify-center gap-4 z-10">
-        <!-- Decrement Button -->
-        <button id="decrementBtn" class="flex-1 max-w-[160px] py-4 px-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-bold text-lg shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-slate-400">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span id="decStepLabel">1</span>
-        </button>
+    <footer class="w-full max-w-2xl mx-auto p-6 sm:p-8 flex flex-col items-center justify-center gap-3 z-10">
+        <div class="w-full flex items-center justify-center gap-4">
+            <!-- Decrement Button -->
+            <button id="decrementBtn" class="flex-1 max-w-[160px] py-4 px-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-bold text-lg shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition-all flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span id="decStepLabel">1</span>
+            </button>
 
-        <!-- Reset Button -->
-        <button id="resetBtn" class="flex-1 max-w-[160px] py-4 px-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400 font-bold text-lg shadow-sm hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:border-rose-200 dark:hover:border-rose-900/50 active:scale-95 transition-all flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-rose-500/40">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            Reset
-        </button>
+            <!-- Reset Button -->
+            <button id="resetBtn" class="flex-1 max-w-[160px] py-4 px-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400 font-bold text-lg shadow-sm hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:border-rose-200 dark:hover:border-rose-900/50 active:scale-95 transition-all flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-rose-500/40">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Reset
+            </button>
+        </div>
+        <p class="text-[11px] sm:text-xs text-slate-400 dark:text-slate-500 text-center leading-snug" title="Safari on iOS does not support navigator.vibrate(); this app triggers the native switch control haptic.">
+            iPhone uses native switch haptics (requires iOS 17.4+ / Safari &amp; System Haptics enabled)
+        </p>
     </footer>
+
+    <!-- Visually hidden iOS 17.4+/18+ WebKit switch haptic trigger (must NOT use display: none) -->
+    <label for="ios-haptic-switch" id="iosHapticLabel" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;">
+        <input type="checkbox" id="ios-haptic-switch" switch tabindex="-1" />
+    </label>
 
     <!-- Undo Toast Notification (Hidden by default) -->
     <div id="undoToast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-4 z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
@@ -139,15 +158,28 @@
             STEP: 'tap_counter_step',
             SOUND: 'tap_counter_sound',
             HAPTIC: 'tap_counter_haptic',
+            VIBE_STRENGTH: 'tap_counter_vibe_strength',
             THEME: 'tap_counter_theme'
+        };
+
+        // Crisp Taptic-style Android vibration presets (ms)
+        const VIBE_PRESETS = {
+            light: 10,
+            medium: 20,
+            strong: 35,
+            max: [30, 15, 45]
         };
 
         let count = parseInt(localStorage.getItem(STORAGE_KEYS.COUNT), 10) || 0;
         let step = parseInt(localStorage.getItem(STORAGE_KEYS.STEP), 10) || 1;
         let soundEnabled = localStorage.getItem(STORAGE_KEYS.SOUND) !== 'false';
         let hapticEnabled = localStorage.getItem(STORAGE_KEYS.HAPTIC) !== 'false';
+        let vibeStrength = localStorage.getItem(STORAGE_KEYS.VIBE_STRENGTH) || 'strong';
+        if (!VIBE_PRESETS[vibeStrength]) vibeStrength = 'strong';
         let previousCount = null;
         let undoTimeout = null;
+
+        // Web Audio API Context (initialized lazily on first user gesture)
         let audioCtx = null;
 
         // DOM Elements
@@ -159,14 +191,20 @@
         const btnStepLabel = document.getElementById('btnStepLabel');
         const decStepLabel = document.getElementById('decStepLabel');
         const stepButtons = document.querySelectorAll('.step-btn');
+        const vibeButtons = document.querySelectorAll('.vibe-btn');
+        const customStepInput = document.getElementById('customStepInput');
         const soundToggle = document.getElementById('soundToggle');
         const soundOnIcon = document.getElementById('soundOnIcon');
         const soundOffIcon = document.getElementById('soundOffIcon');
         const hapticToggle = document.getElementById('hapticToggle');
-        const hapticIcon = document.getElementById('hapticIcon');
         const themeToggle = document.getElementById('themeToggle');
         const undoToast = document.getElementById('undoToast');
         const undoBtn = document.getElementById('undoBtn');
+        const iosHapticLabel = document.getElementById('iosHapticLabel');
+
+        // Detect iOS Safari / WebKit devices where navigator.vibrate() is unsupported
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
         /**
          * Initialize Theme from localStorage or system preference
@@ -177,81 +215,112 @@
                 document.documentElement.classList.remove('dark');
             } else if (savedTheme === 'dark') {
                 document.documentElement.classList.add('dark');
+            } else {
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.classList.toggle('dark', prefersDark);
             }
         }
 
         /**
-         * Synthesize crisp tactile clicks using the Web Audio API (no external audio files)
+         * Play subtle tactile click/pop sound via Web Audio API
          */
-        function playTone(type = 'inc') {
+        function playSound(type = 'inc') {
             if (!soundEnabled) return;
             try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
                 if (!audioCtx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    audioCtx = new AudioContext();
+                    audioCtx = new AudioContextClass();
                 }
                 if (audioCtx.state === 'suspended') {
                     audioCtx.resume();
                 }
 
+                const now = audioCtx.currentTime;
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
 
-                const now = audioCtx.currentTime;
                 if (type === 'inc') {
                     osc.type = 'sine';
                     osc.frequency.setValueAtTime(520, now);
-                    osc.frequency.exponentialRampToValueAtTime(840, now + 0.045);
-                    gain.gain.setValueAtTime(0.18, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.045);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
                     osc.start(now);
-                    osc.stop(now + 0.08);
+                    osc.stop(now + 0.075);
                 } else if (type === 'dec') {
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(360, now);
-                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.06);
-                    gain.gain.setValueAtTime(0.15, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(260, now + 0.06);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
                     osc.start(now);
-                    osc.stop(now + 0.09);
+                    osc.stop(now + 0.085);
                 } else if (type === 'reset') {
                     osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(300, now);
-                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.14);
-                    gain.gain.setValueAtTime(0.18, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    osc.frequency.setValueAtTime(360, now);
+                    osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
                     osc.start(now);
-                    osc.stop(now + 0.18);
+                    osc.stop(now + 0.17);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+                    osc.start(now);
+                    osc.stop(now + 0.04);
                 }
             } catch (err) {
-                // Gracefully ignore audio errors on restricted browsers
+                // Ignore audio errors on restricted environments
             }
         }
 
         /**
-         * Trigger device vibration if supported and enabled
+         * Trigger haptic feedback:
+         * - Android / supported browsers: navigator.vibrate() with crisp Taptic-style patterns
+         * - iOS 17.4+ / 18+ Safari: programmatic click on hidden <label> tied to <input type="checkbox" switch>
          */
-        function triggerHaptic(duration = 15) {
-            if (hapticEnabled && 'vibrate' in navigator) {
+        function triggerHaptic(type = 'inc') {
+            if (!hapticEnabled) return;
+
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    if (type === 'dec') {
+                        navigator.vibrate([15, 25, 15]);
+                    } else if (type === 'reset') {
+                        navigator.vibrate([40, 30, 60]);
+                    } else if (type === 'light') {
+                        navigator.vibrate(10);
+                    } else {
+                        navigator.vibrate(VIBE_PRESETS[vibeStrength] || 35);
+                    }
+                }
+            } catch (err) {
+                // Ignore vibration errors
+            }
+
+            if (isIOS && iosHapticLabel) {
                 try {
-                    navigator.vibrate(duration);
+                    iosHapticLabel.click();
                 } catch (err) {
-                    // Ignore vibration restrictions
+                    // Ignore iOS switch haptic errors
                 }
             }
         }
 
         /**
-         * Render visual ripple effect on click/tap
+         * Render visual ripple effect inside the main circular button
          */
         function createRipple(element, event) {
             const rect = element.getBoundingClientRect();
             const ripple = document.createElement('span');
             const size = Math.max(rect.width, rect.height);
-            const x = (event && event.clientX ? event.clientX : rect.left + rect.width / 2) - rect.left - size / 2;
-            const y = (event && event.clientY ? event.clientY : rect.top + rect.height / 2) - rect.top - size / 2;
+            const x = (event && typeof event.clientX === 'number' ? event.clientX : rect.left + rect.width / 2) - rect.left - size / 2;
+            const y = (event && typeof event.clientY === 'number' ? event.clientY : rect.top + rect.height / 2) - rect.top - size / 2;
 
             ripple.style.width = ripple.style.height = `${size}px`;
             ripple.style.left = `${x}px`;
@@ -260,6 +329,102 @@
 
             element.appendChild(ripple);
             ripple.addEventListener('animationend', () => ripple.remove());
+        }
+
+        /**
+         * Render smooth screen-wide ripple radiating from exact X/Y tap coordinates
+         */
+        function createScreenRipple(clientX, clientY) {
+            const ripple = document.createElement('span');
+            const size = 90;
+            ripple.style.width = `${size}px`;
+            ripple.style.height = `${size}px`;
+            ripple.style.left = `${clientX}px`;
+            ripple.style.top = `${clientY}px`;
+            ripple.className = 'screen-ripple bg-indigo-500/35 dark:bg-indigo-400/30';
+            ripple.appendChild(ripple);
+            ripple.addEventListener('animationend', () => ripple.remove());
+        }
+
+        /**
+         * Show / Hide Undo Toast
+         */
+        function showUndoToast() {
+            clearTimeout(undoTimeout);
+            undoToast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            undoToast.classList.add('opacity-100', 'translate-y-0');
+            undoTimeout = setTimeout(hideUndoToast, 4500);
+        }
+
+        function hideUndoToast() {
+            clearTimeout(undoTimeout);
+            undoToast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            undoToast.classList.remove('opacity-100', 'translate-y-0');
+        }
+
+        /**
+         * Update Step Size UI and Save to localStorage
+         */
+        function updateStepUI() {
+            localStorage.setItem(STORAGE_KEYS.STEP, step.toString());
+            btnStepLabel.textContent = `+${step}`;
+            decStepLabel.textContent = `${step}`;
+
+            const presetValues = [1, 5, 10];
+            stepButtons.forEach(btn => {
+                const btnStep = parseInt(btn.getAttribute('data-step'), 10);
+                if (btnStep === step) {
+                    btn.className = 'step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm';
+                } else {
+                    btn.className = 'step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                }
+            });
+
+            if (document.activeElement !== customStepInput) {
+                customStepInput.value = presetValues.includes(step) ? '' : step;
+            }
+        }
+
+        /**
+         * Update Vibration Strength UI and Save to localStorage
+         */
+        function updateVibeUI() {
+            localStorage.setItem(STORAGE_KEYS.VIBE_STRENGTH, vibeStrength);
+            vibeButtons.forEach(btn => {
+                const strength = btn.getAttribute('data-strength');
+                if (strength === vibeStrength) {
+                    btn.className = 'vibe-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm';
+                } else {
+                    btn.className = 'vibe-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+                }
+            });
+        }
+
+        /**
+         * Update Sound & Haptic Toggle UI and Save Preferences
+         */
+        function updateTogglesUI() {
+            localStorage.setItem(STORAGE_KEYS.SOUND, soundEnabled.toString());
+            if (soundEnabled) {
+                soundOnIcon.classList.remove('hidden');
+                soundOffIcon.classList.add('hidden');
+                soundToggle.classList.remove('opacity-50');
+                soundToggle.classList.add('text-indigo-600', 'dark:text-indigo-400');
+            } else {
+                soundOnIcon.classList.add('hidden');
+                soundOffIcon.classList.remove('hidden');
+                soundToggle.classList.add('opacity-50');
+                soundToggle.classList.remove('text-indigo-600', 'dark:text-indigo-400');
+            }
+
+            localStorage.setItem(STORAGE_KEYS.HAPTIC, hapticEnabled.toString());
+            if (hapticEnabled) {
+                hapticToggle.classList.remove('opacity-50');
+                hapticToggle.classList.add('text-indigo-600', 'dark:text-indigo-400');
+            } else {
+                hapticToggle.classList.add('opacity-50');
+                hapticToggle.classList.remove('text-indigo-600', 'dark:text-indigo-400');
+            }
         }
 
         /**
@@ -277,52 +442,24 @@
         }
 
         /**
-         * Update Step Selector Buttons and Labels
-         */
-        function updateStepUI() {
-            btnStepLabel.textContent = `+${step}`;
-            decStepLabel.textContent = `${step}`;
-            localStorage.setItem(STORAGE_KEYS.STEP, step.toString());
-
-            stepButtons.forEach(btn => {
-                const btnStep = parseInt(btn.getAttribute('data-step'), 10);
-                if (btnStep === step) {
-                    btn.className = 'step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-indigo-600 text-indigo-600 dark:text-white shadow-sm';
-                } else {
-                    btn.className = 'step-btn px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-                }
-            });
-        }
-
-        /**
-         * Update Sound & Haptic Toggle Icons
-         */
-        function updateTogglesUI() {
-            soundOnIcon.classList.toggle('hidden', !soundEnabled);
-            soundOffIcon.classList.toggle('hidden', soundEnabled);
-            localStorage.setItem(STORAGE_KEYS.SOUND, soundEnabled.toString());
-
-            hapticIcon.classList.toggle('opacity-40', !hapticEnabled);
-            localStorage.setItem(STORAGE_KEYS.HAPTIC, hapticEnabled.toString());
-        }
-
-        /**
          * Counter Actions
          */
         function increment(e) {
             count += step;
             updateUI(true);
-            playTone('inc');
-            triggerHaptic(15);
-            if (e) createRipple(incrementBtn, e);
+            playSound('inc');
+            triggerHaptic('inc');
+            if (e && e.currentTarget === incrementBtn) {
+                createRipple(incrementBtn, e);
+            }
             hideUndoToast();
         }
 
         function decrement() {
             count -= step;
             updateUI(true);
-            playTone('dec');
-            triggerHaptic(20);
+            playSound('dec');
+            triggerHaptic('dec');
             hideUndoToast();
         }
 
@@ -331,8 +468,8 @@
             previousCount = count;
             count = 0;
             updateUI(true);
-            playTone('reset');
-            triggerHaptic([25, 40, 25]);
+            playSound('reset');
+            triggerHaptic('reset');
             showUndoToast();
         }
 
@@ -341,64 +478,88 @@
                 count = previousCount;
                 previousCount = null;
                 updateUI(true);
-                playTone('inc');
-                triggerHaptic(15);
+                playSound('inc');
+                triggerHaptic('inc');
                 hideUndoToast();
             }
-        }
-
-        function showUndoToast() {
-            undoToast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
-            undoToast.classList.add('opacity-100', 'translate-y-0');
-
-            clearTimeout(undoTimeout);
-            undoTimeout = setTimeout(() => {
-                hideUndoToast();
-            }, 5000);
-        }
-
-        function hideUndoToast() {
-            undoToast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
-            undoToast.classList.remove('opacity-100', 'translate-y-0');
-            clearTimeout(undoTimeout);
         }
 
         /**
          * Event Listeners
          */
-        incrementBtn.addEventListener('click', (e) => increment(e));
-        displayArea.addEventListener('click', () => increment());
-        decrementBtn.addEventListener('click', decrement);
-        resetBtn.addEventListener('click', resetCounter);
-        undoBtn.addEventListener('click', undoReset);
+        incrementBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            increment(e);
+        });
+
+        decrementBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            decrement();
+        });
+
+        resetBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetCounter();
+        });
+
+        undoBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            undoReset();
+        });
 
         stepButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
                 step = parseInt(btn.getAttribute('data-step'), 10);
                 updateStepUI();
-                triggerHaptic(10);
+                playSound('light');
+                triggerHaptic('light');
             });
         });
 
-        soundToggle.addEventListener('click', () => {
+        vibeButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                vibeStrength = btn.getAttribute('data-strength');
+                updateVibeUI();
+                playSound('light');
+                triggerHaptic('inc');
+            });
+        });
+
+        customStepInput.addEventListener('input', () => {
+            const val = parseInt(customStepInput.value, 10);
+            if (!isNaN(val) && val > 0) {
+                step = Math.min(val, 9999);
+                updateStepUI();
+            }
+        });
+
+        soundToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
             soundEnabled = !soundEnabled;
             updateTogglesUI();
-            if (soundEnabled) playTone('inc');
+            if (soundEnabled) playSound('inc');
         });
 
-        hapticToggle.addEventListener('click', () => {
+        hapticToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
             hapticEnabled = !hapticEnabled;
             updateTogglesUI();
-            if (hapticEnabled) triggerHaptic(20);
+            if (hapticEnabled) triggerHaptic('inc');
         });
 
-        themeToggle.addEventListener('click', () => {
+        themeToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
             const isDark = document.documentElement.classList.toggle('dark');
             localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
         });
 
         // Keyboard Support (Spacebar / ArrowUp to increment, ArrowDown to decrement, R to reset)
         window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT') {
+                return;
+            }
             if (e.target.tagName === 'BUTTON' && e.code === 'Space') {
                 e.preventDefault();
             }
@@ -419,6 +580,7 @@
         initTheme();
         updateUI(false);
         updateStepUI();
+        updateVibeUI();
         updateTogglesUI();
     </script>
 </body>
